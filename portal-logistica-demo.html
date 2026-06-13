@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de Logística — Rutas de Entrega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: #EEF2F7;
+  color: #111827;
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* ===== TOP NAV ===== */
+.topnav {
+  background: #0F2347;
+  padding: 0 32px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topnav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -.2px;
+}
+.topnav-logo {
+  width: 32px; height: 32px;
+  background: #1A3B6E;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+}
+.topnav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nav-date {
+  font-size: 13px;
+  color: #7BA3D8;
+}
+.nav-user {
+  width: 34px; height: 34px;
+  background: #1A3B6E;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #B5D4F4;
+}
+.demo-badge {
+  background: #F59E0B;
+  color: #78350F;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  letter-spacing: .05em;
+}
+
+/* ===== PAGE WRAPPER ===== */
+.page { max-width: 1340px; margin: 0 auto; padding: 28px 28px 60px; }
+
+/* ===== PAGE HEADER ===== */
+.page-header {
+  background: linear-gradient(135deg, #1A3B6E 0%, #0F2347 100%);
+  border-radius: 14px;
+  padding: 26px 32px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.page-header-left h1 {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.4px;
+  margin-bottom: 5px;
+}
+.page-header-left p {
+  color: #7BA3D8;
+  font-size: 14px;
+}
+.header-stats {
+  display: flex;
+  gap: 1px;
+  background: rgba(255,255,255,.08);
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.hstat {
+  padding: 12px 22px;
+  text-align: center;
+  background: rgba(255,255,255,.05);
+}
+.hstat .n {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+.hstat .l {
+  display: block;
+  font-size: 11px;
+  color: #7BA3D8;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+/* ===== STAT CARDS ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.scard {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid #E5EAF2;
+}
+.scard-icon {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.scard-icon.blue  { background: #EFF6FF; }
+.scard-icon.green { background: #ECFDF5; }
+.scard-icon.slate { background: #F1F5F9; }
+.scard-body .val {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.5px;
+}
+.scard-body .lbl {
+  font-size: 13px;
+  color: #6B7280;
+  margin-top: 3px;
+}
+.scard-body .val.blue  { color: #1A3B6E; }
+.scard-body .val.green { color: #059669; }
+.scard-body .val.slate { color: #475569; }
+
+/* ===== MAIN CARD ===== */
+.main-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #E5EAF2;
+  overflow: hidden;
+}
+.main-card-head {
+  background: #1A3B6E;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.main-card-head-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.head-icon {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,.15);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+}
+.main-card-head h2 {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.main-card-head p {
+  color: #7BA3D8;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.head-count {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+
+/* ===== LEGEND ===== */
+.legend {
+  display: flex;
+  gap: 24px;
+  padding: 12px 24px;
+  background: #F8FAFC;
+  border-bottom: 1px solid #E5EAF2;
+  flex-wrap: wrap;
+}
+.leg { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #64748B; }
+.leg-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+/* ===== TABLE ===== */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 960px; }
+thead th {
+  background: #F8FAFC;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 13px 16px;
+  text-align: left;
+  border-bottom: 2px solid #E5EAF2;
+  white-space: nowrap;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+thead th.ctr { text-align: center; }
+tbody tr {
+  border-bottom: 1px solid #F1F5F9;
+  transition: background .12s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #FAFBFF !important; }
+tbody tr.st-pe   { background: #F0F7FF; }
+tbody tr.st-er   { background: #F0FDF8; }
+tbody tr.st-dp   { background: #F9FAFB; opacity: .65; }
+td {
+  padding: 15px 16px;
+  font-size: 14px;
+  color: #111827;
+  vertical-align: middle;
+}
+td.ctr { text-align: center; }
+td.inv-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1A3B6E;
+}
+td.cli { font-weight: 600; font-size: 14px; }
+td.dir { color: #6B7280; font-size: 13px; }
+
+/* ===== PILLS ===== */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pill-ref  { background: #FEF3C7; color: #92400E; }
+.pill-er   { background: #D1FAE5; color: #065F46; }
+.pill-dp   { background: #E5E7EB; color: #374151; }
+
+/* ===== ACTION BUTTONS ===== */
+.abtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all .14s;
+  white-space: nowrap;
+  font-family: 'Inter', sans-serif;
+  line-height: 1;
+}
+.abtn:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
+
+.abtn-pe     { background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; }
+.abtn-pe:hover { background: #DBEAFE; }
+.abtn-pe.on  { background: #1A3B6E; color: #fff; border-color: #1A3B6E; }
+
+.abtn-er     { background: #F0FDF4; color: #166534; border-color: #BBF7D0; }
+.abtn-er:hover { background: #DCFCE7; }
+.abtn-er.on  { background: #059669; color: #fff; border-color: #059669; }
+
+.abtn-dp     { background: #F9FAFB; color: #374151; border-color: #D1D5DB; }
+.abtn-dp:hover { background: #F3F4F6; }
+.abtn-dp.on  { background: #1F2937; color: #fff; border-color: #1F2937; }
+
+/* ===== DATE INPUT ===== */
+.datein {
+  font-size: 13px;
+  padding: 8px 11px;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 8px;
+  background: #fff;
+  color: #111827;
+  width: 148px;
+  font-family: 'Inter', sans-serif;
+  transition: border-color .14s, background .14s;
+  outline: none;
+}
+.datein:focus { border-color: #1A3B6E; box-shadow: 0 0 0 3px rgba(26,59,110,.1); }
+.datein:disabled { background: #F3F4F6; color: #9CA3AF; border-color: #E5E7EB; }
+.datein.inv { border-color: #EF4444; background: #FFF5F5; }
+.datein[readonly] {
+  background: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #065F46;
+  font-weight: 600;
+}
+
+/* ===== FOOTER BAR ===== */
+.foot-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 24px;
+  background: #F8FAFC;
+  border-top: 2px solid #E5EAF2;
+  flex-wrap: wrap;
+}
+.foot-stat { font-size: 14px; color: #6B7280; }
+.foot-stat b { font-size: 16px; }
+.foot-stat b.blue  { color: #1A3B6E; }
+.foot-stat b.green { color: #059669; }
+.foot-stat b.slate { color: #374151; }
+
+.btn-notif {
+  margin-left: auto;
+  background: #1A3B6E;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 30px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Inter', sans-serif;
+  transition: background .14s, transform .1s;
+  letter-spacing: -.1px;
+}
+.btn-notif:disabled { opacity: .38; cursor: not-allowed; }
+.btn-notif:not(:disabled):hover { background: #254f94; }
+.btn-notif:not(:disabled):active { transform: scale(.98); }
+
+/* ===== EMAIL PREVIEW ===== */
+.email-wrap {
+  margin: 0 24px 24px;
+  border: 1.5px solid #E5EAF2;
+  border-radius: 12px;
+  overflow: hidden;
+  display: none;
+  animation: fadeIn .3s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+.email-topbar {
+  background: #F8FAFC;
+  border-bottom: 1px solid #E5EAF2;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.email-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+.email-meta {
+  padding: 16px 24px 12px;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 14px;
+  color: #374151;
+  line-height: 2;
+}
+.email-meta strong { color: #1A3B6E; }
+
+.email-body { padding: 20px 24px; font-size: 14px; line-height: 1.7; color: #111827; }
+.email-body p { margin-bottom: 14px; }
+
+.email-tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; border-radius: 8px; overflow: hidden; }
+.email-tbl thead th {
+  background: #1A3B6E;
+  color: #fff;
+  padding: 11px 14px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.email-tbl tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #F1F5F9;
+  color: #374151;
+  font-size: 13px;
+}
+.email-tbl tbody tr:nth-child(even) td { background: #F8FAFC; }
+.email-tbl tbody tr:last-child td { border-bottom: none; }
+.email-foot {
+  padding: 12px 24px 20px;
+  font-size: 12px;
+  color: #9CA3AF;
+  border-top: 1px solid #F1F5F9;
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: #1F2937;
+  color: #fff;
+  padding: 13px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  max-width: 340px;
+}
+.toast.show { transform: none; opacity: 1; }
+.toast.success { background: #059669; }
+.toast.error   { background: #DC2626; }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+  color: #6B7280;
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state h3 { font-size: 17px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.empty-state p { font-size: 14px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .page { padding: 16px 16px 40px; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .header-stats { width: 100%; }
+  .hstat { flex: 1; }
+  .foot-bar { gap: 12px; }
+  .btn-notif { margin-left: 0; width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-brand">
+    <div class="topnav-logo">🚛</div>
+    Portal de Logística
+  </div>
+  <div class="topnav-right">
+    <span class="demo-badge">DEMO</span>
+    <span class="nav-date" id="nav-date"></span>
+    <div class="nav-user">CL</div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Rutas de Entrega — D365 F&O</h1>
+      <p>Gestión y seguimiento de despachos de facturas de clientes</p>
+    </div>
+    <div class="header-stats">
+      <div class="hstat">
+        <span class="n" id="h-total">8</span>
+        <span class="l">Facturas</span>
+      </div>
+      <div class="hstat">
+        <span class="n" id="h-pe">0</span>
+        <span class="l">Para entrega</span>
+      </div>
+      <div class="hstat">
+        <span class="n" id="h-er">0</span>
+        <span class="l">En ruta</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="scard">
+      <div class="scard-icon blue">📋</div>
+      <div class="scard-body">
+        <div class="val blue" id="s-pe">0</div>
+        <div class="lbl">Para entrega seleccionadas</div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-icon green">🚚</div>
+      <div class="scard-body">
+        <div class="val green" id="s-er">0</div>
+        <div class="lbl">En ruta activas</div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-icon slate">✓</div>
+      <div class="scard-body">
+        <div class="val slate" id="s-dp">0</div>
+        <div class="lbl">Despachadas confirmadas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="main-card">
+    <div class="main-card-head">
+      <div class="main-card-head-left">
+        <div class="head-icon">📄</div>
+        <div>
+          <h2>Diario de Facturas de Cliente</h2>
+          <p>CustInvoiceJourEntity · Datos de muestra</p>
+        </div>
+      </div>
+      <div class="head-count" id="head-count">8 registros</div>
+    </div>
+
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#BFDBFE;"></div>Para entrega</div>
+      <div class="leg"><div class="leg-dot" style="background:#6EE7B7;"></div>En ruta</div>
+      <div class="leg"><div class="leg-dot" style="background:#D1D5DB;"></div>Despachada</div>
+      <div class="leg"><div class="leg-dot" style="background:#FCA5A5;"></div>Falta fecha</div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="main-tbl">
+        <thead>
+          <tr>
+            <th>Nº Factura</th>
+            <th>Cliente</th>
+            <th>Dirección de Entrega</th>
+            <th class="ctr">Referencia</th>
+            <th class="ctr">Para Entrega</th>
+            <th class="ctr">En Ruta</th>
+            <th class="ctr">Fecha Entrega</th>
+            <th class="ctr">Despachada</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+
+    <div class="foot-bar">
+      <span class="foot-stat">Para entrega: <b class="blue" id="f-pe">0</b></span>
+      <span class="foot-stat">En ruta: <b class="green" id="f-er">0</b></span>
+      <span class="foot-stat">Despachadas: <b class="slate" id="f-dp">0</b></span>
+      <button class="btn-notif" id="btn-notif" disabled>
+        ✉&nbsp; Notificar Entrega
+      </button>
+    </div>
+
+    <div class="email-wrap" id="email-wrap">
+      <div class="email-topbar">
+        <div class="email-dot" style="background:#EF4444;"></div>
+        <div class="email-dot" style="background:#F59E0B;"></div>
+        <div class="email-dot" style="background:#10B981;"></div>
+        <span style="font-size:13px;color:#6B7280;margin-left:8px;font-weight:500;">
+          Nuevo mensaje — Notificación de Entrega
+        </span>
+      </div>
+      <div class="email-meta">
+        <strong>Para:</strong> logistica@tuempresa.com<br>
+        <strong>Asunto:</strong> Notificación de Entrega — <span id="ep-asunto"></span><br>
+        <strong>Generado:</strong> <span id="ep-gen"></span>
+      </div>
+      <div class="email-body">
+        <p>Estimado equipo de logística,</p>
+        <p>Se informa que las siguientes facturas han sido procesadas para entrega el día <strong id="ep-dia"></strong>:</p>
+        <table class="email-tbl">
+          <thead>
+            <tr>
+              <th>Nº Factura</th>
+              <th>Cliente</th>
+              <th>Dirección</th>
+              <th>Referencia</th>
+              <th>Fecha Entrega</th>
+            </tr>
+          </thead>
+          <tbody id="ep-tbody"></tbody>
+        </table>
+      </div>
+      <div class="email-foot">
+        Este mensaje fue generado automáticamente desde el Portal de Logística · D365 F&O Integration
+      </div>
+    </div>
+
+  </div><!-- /.main-card -->
+</div><!-- /.page -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+
+  // ===== DATOS DE DEMO =====
+  var FACTURAS = [
+    { id:'f01', num:'FAC-2024-0891', cli:'Distribuidora El Sol S.A.',    dir:'Av. Abraham Lincoln 305, Piantini',     ref:'DS-4421' },
+    { id:'f02', num:'FAC-2024-0892', cli:'Importaciones Ramírez & Cía.', dir:'C/ 27 de Febrero #88, Naco',            ref:'IR-0087' },
+    { id:'f03', num:'FAC-2024-0893', cli:'Supermercados Bravo',          dir:'Autopista Duarte Km 9.5',              ref:'SB-3310' },
+    { id:'f04', num:'FAC-2024-0894', cli:'Ferretería Central S.R.L.',    dir:'Pol. Industrial Las Américas, Nave 12', ref:'FC-0201' },
+    { id:'f05', num:'FAC-2024-0895', cli:'Farmacia Nueva Vida',          dir:'Calle El Conde #14, Zona Colonial',     ref:'FN-0055' },
+    { id:'f06', num:'FAC-2024-0896', cli:'Colmado Don Pepe',             dir:'C/ Mella esq. Sánchez, San Carlos',    ref:'CP-0033' },
+    { id:'f07', num:'FAC-2024-0897', cli:'Textiles Caribeños',           dir:'Av. San Martín 220, La Feria',         ref:'TC-1102' },
+    { id:'f08', num:'FAC-2024-0898', cli:'Electrónica Futuro',           dir:'Av. Winston Churchill 1099',            ref:'EF-0779' },
+  ];
+
+  // ===== ESTADO =====
+  var EST = {};
+  FACTURAS.forEach(function (f) {
+    EST[f.id] = { pe: false, er: false, dp: false, fch: '' };
+  });
+
+  // ===== UTILIDADES =====
+  function hoy() {
+    var d = new Date();
+    return d.getFullYear() + '-' +
+           String(d.getMonth() + 1).padStart(2, '0') + '-' +
+           String(d.getDate()).padStart(2, '0');
+  }
+  function hoyCortito() {
+    return new Date().toLocaleDateString('es-DO', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+  }
+  function hosFmt(s) {
+    if (!s) return '';
+    var p = s.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  // ===== FECHA EN NAV =====
+  document.getElementById('nav-date').textContent = new Date().toLocaleDateString('es-DO', {
+    day: '2-digit', month: 'short', year: 'numeric'
+  });
+
+  // ===== TOAST =====
+  var toastTimer;
+  function showToast(msg, type) {
+    var t = document.getElementById('toast');
+    t.className = 'toast ' + (type || '');
+    t.textContent = msg;
+    clearTimeout(toastTimer);
+    setTimeout(function () { t.classList.add('show'); }, 10);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  // ===== RENDER TABLA =====
+  function render() {
+    var tbody = document.getElementById('tbl-body');
+    tbody.innerHTML = '';
+    var cPE = 0, cER = 0, cDP = 0;
+
+    FACTURAS.forEach(function (f) {
+      var s = EST[f.id];
+      if (s.pe) cPE++;
+      if (s.er) cER++;
+      if (s.dp) cDP++;
+
+      var tr = document.createElement('tr');
+      if      (s.dp) tr.className = 'st-dp';
+      else if (s.er) tr.className = 'st-er';
+      else if (s.pe) tr.className = 'st-pe';
+
+      // --- Celda Nº Factura ---
+      var tdNum = document.createElement('td');
+      tdNum.className = 'inv-num';
+      tdNum.textContent = f.num;
+
+      // --- Celda Cliente ---
+      var tdCli = document.createElement('td');
+      tdCli.className = 'cli';
+      tdCli.textContent = f.cli;
+
+      // --- Celda Dirección ---
+      var tdDir = document.createElement('td');
+      tdDir.className = 'dir';
+      tdDir.textContent = f.dir;
+
+      // --- Celda Referencia ---
+      var tdRef = document.createElement('td');
+      tdRef.className = 'ctr';
+      var pillRef = document.createElement('span');
+      pillRef.className = 'pill pill-ref';
+      pillRef.textContent = f.ref;
+      tdRef.appendChild(pillRef);
+
+      // --- Botón Para Entrega ---
+      var tdPE = document.createElement('td');
+      tdPE.className = 'ctr';
+      var bPE = document.createElement('button');
+      bPE.className = 'abtn abtn-pe' + (s.pe ? ' on' : '');
+      bPE.disabled  = s.dp;
+      bPE.innerHTML = s.pe ? '✓ Seleccionada' : '+ Seleccionar';
+      bPE.addEventListener('click', function () { accion(f.id, 'pe'); });
+      tdPE.appendChild(bPE);
+
+      // --- Botón En Ruta ---
+      var tdER = document.createElement('td');
+      tdER.className = 'ctr';
+      var bER = document.createElement('button');
+      bER.className = 'abtn abtn-er' + (s.er ? ' on' : '');
+      bER.disabled  = !s.pe || s.dp;
+      bER.innerHTML = s.er ? '✓ En Ruta' : '🚚 En Ruta';
+      bER.addEventListener('click', function () { accion(f.id, 'er'); });
+      tdER.appendChild(bER);
+
+      // --- Input Fecha ---
+      var tdFch = document.createElement('td');
+      tdFch.className = 'ctr';
+      var inp = document.createElement('input');
+      inp.type = 'date';
+      inp.className = 'datein' + (!s.fch && s.pe && !s.er ? ' inv' : '');
+      inp.id = 'fch-' + f.id;
+      inp.value = s.fch;
+      inp.disabled = !s.pe || s.dp;
+      if (s.er) inp.setAttribute('readonly', true);
+      inp.addEventListener('change', function () {
+        EST[f.id].fch = this.value;
+        this.classList.toggle('inv', !this.value && EST[f.id].pe && !EST[f.id].er);
+        actualizarContadores();
+      });
+      tdFch.appendChild(inp);
+
+      // --- Botón Despachada ---
+      var tdDP = document.createElement('td');
+      tdDP.className = 'ctr';
+      var bDP = document.createElement('button');
+      bDP.className = 'abtn abtn-dp' + (s.dp ? ' on' : '');
+      bDP.disabled  = !s.er;
+      bDP.innerHTML = s.dp ? '✓ Despachada' : 'Despachada';
+      bDP.addEventListener('click', function () { accion(f.id, 'dp'); });
+      tdDP.appendChild(bDP);
+
+      [tdNum, tdCli, tdDir, tdRef, tdPE, tdER, tdFch, tdDP].forEach(function (td) {
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+
+    actualizarContadores(cPE, cER, cDP);
+  }
+
+  // ===== ACCIÓN DE BOTONES =====
+  function accion(id, tipo) {
+    var s = EST[id];
+    if (tipo === 'pe') {
+      s.pe = !s.pe;
+      if (!s.pe) { s.er = false; s.dp = false; s.fch = ''; }
+      showToast(s.pe ? '📋 Factura marcada para entrega' : 'Factura removida de la selección');
+    } else if (tipo === 'er') {
+      s.er = !s.er;
+      if (s.er) { s.fch = hoy(); s.dp = false; showToast('🚚 En ruta · Fecha registrada automáticamente', 'success'); }
+      else { s.fch = ''; s.dp = false; }
+    } else if (tipo === 'dp') {
+      s.dp = !s.dp;
+      if (s.dp) showToast('✓ Despacho confirmado', 'success');
+    }
+    render();
+  }
+
+  // ===== CONTADORES =====
+  function actualizarContadores(pe, er, dp) {
+    if (pe === undefined) {
+      pe = 0; er = 0; dp = 0;
+      Object.values(EST).forEach(function (s) {
+        if (s.pe) pe++; if (s.er) er++; if (s.dp) dp++;
+      });
+    }
+    ['pe','er','dp'].forEach(function (k) {
+      var v = { pe: pe, er: er, dp: dp }[k];
+      document.getElementById('s-'  + k).textContent = v;
+      document.getElementById('f-'  + k).textContent = v;
+      document.getElementById('h-'  + k).textContent = v;
+    });
+    document.getElementById('btn-notif').disabled = pe === 0;
+  }
+
+  // ===== NOTIFICAR ENTREGA =====
+  document.getElementById('btn-notif').addEventListener('click', function () {
+    var lista = FACTURAS.filter(function (f) { return EST[f.id].pe; });
+    var sinF  = lista.filter(function (f) { return !EST[f.id].fch; });
+
+    if (sinF.length) {
+      showToast('⚠ Completa las fechas de: ' + sinF.map(function (f) { return f.num; }).join(', '), 'error');
+      sinF.forEach(function (f) {
+        var el = document.getElementById('fch-' + f.id);
+        if (el) el.classList.add('inv');
+      });
+      return;
+    }
+
+    var hoyStr    = hoyCortito();
+    var hoyFmt    = hosFmt(hoy());
+    document.getElementById('ep-asunto').textContent = hoyFmt;
+    document.getElementById('ep-gen').textContent    = hoyStr;
+    document.getElementById('ep-dia').textContent    = hoyStr;
+
+    var epTb = document.getElementById('ep-tbody');
+    epTb.innerHTML = '';
+    lista.forEach(function (f, i) {
+      var s  = EST[f.id];
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + f.num            + '</td>' +
+        '<td>' + f.cli            + '</td>' +
+        '<td>' + f.dir            + '</td>' +
+        '<td>' + f.ref            + '</td>' +
+        '<td><strong>' + hosFmt(s.fch) + '</strong></td>';
+      epTb.appendChild(tr);
+    });
+
+    var box = document.getElementById('email-wrap');
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast('✉ Correo generado correctamente', 'success');
+
+    // mailto fallback
+    var dest   = 'logistica@tuempresa.com';
+    var asunto = encodeURIComponent('Notificación de Entrega — ' + hoyFmt);
+    var body   = 'Estimado equipo,\n\nFacturas despachadas el ' + hoyStr + ':\n\n' +
+      lista.map(function (f) {
+        return '• ' + f.num + ' | ' + f.cli + ' | Ref: ' + f.ref + ' | Entrega: ' + hosFmt(EST[f.id].fch);
+      }).join('\n') + '\n\nPortal de Logística — D365 F&O';
+
+    setTimeout(function () {
+      window.location.href = 'mailto:' + dest + '?subject=' + asunto + '&body=' + encodeURIComponent(body);
+    }, 800);
+  });
+
+  // ===== INIT =====
+  render();
+
+})();
+</script>
+</body>
+</html>
